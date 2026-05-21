@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a1a2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nosso Casamento">
+<meta name="description" content="Painel financeiro do nosso casamento">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Nosso Casamento 💍</title>
+<style>
+  :root {
+    --pink: #c9687a;
+    --pink-light: #f5e6e9;
+    --pink-dark: #9e4f5e;
+    --rose: #e8b4bc;
+    --gold: #c9a84c;
+    --gold-light: #f5edd6;
+    --green: #4a7c6f;
+    --green-light: #e0eeeb;
+    --red: #b85450;
+    --red-light: #f5e0df;
+    --amber: #c9843c;
+    --amber-light: #f5ead6;
+    --bg: #faf8f6;
+    --card: #ffffff;
+    --text: #2c2c2c;
+    --text-secondary: #7a7a7a;
+    --border: rgba(0,0,0,0.08);
+    --shadow: 0 2px 12px rgba(0,0,0,0.06);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --nav-h: 68px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  /* LAYOUT */
+  #app { display: flex; flex-direction: column; height: 100%; }
+  .main-scroll {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 0 calc(var(--nav-h) + var(--safe-bottom) + 16px);
+  }
+  .page { display: none; padding: 0 16px; }
+  .page.active { display: block; }
+
+  /* HEADER */
+  .page-header {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--bg);
+    padding: 52px 16px 12px;
+    margin: 0 -16px;
+  }
+  .page-header h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+  .page-header p { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+  .header-row { display: flex; align-items: flex-end; justify-content: space-between; }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    display: flex;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    height: calc(var(--nav-h) + var(--safe-bottom));
+    padding-bottom: var(--safe-bottom);
+    position: relative;
+    z-index: 20;
+  }
+  .nav-btn {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; background: none; border: none; cursor: pointer;
+    color: var(--text-secondary); font-size: 10px; font-weight: 500;
+    padding: 8px 4px; transition: color 0.2s;
+  }
+  .nav-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .nav-btn.active { color: var(--pink); }
+  .nav-btn.active svg { stroke: var(--pink); }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 12px; }
+
+  /* METRICS GRID */
+  .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .metric-card {
+    background: var(--card); border-radius: var(--radius-sm); padding: 14px 14px 12px;
+    box-shadow: var(--shadow); border: 1px solid var(--border);
+  }
+  .metric-label { font-size: 11px; color: var(--text-secondary); font-weight: 500; margin-bottom: 4px; }
+  .metric-value { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+  .metric-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+  .metric-card.pink .metric-value { color: var(--pink); }
+  .metric-card.green .metric-value { color: var(--green); }
+  .metric-card.amber .metric-value { color: var(--amber); }
+  .metric-card.red .metric-value { color: var(--red); }
+  .metric-card.full { grid-column: 1/-1; }
+
+  /* ALERT */
+  .alert { border-radius: var(--radius-sm); padding: 12px 14px; font-size: 13px; margin-bottom: 12px; font-weight: 500; }
+  .alert-green { background: var(--green-light); color: var(--green); }
+  .alert-amber { background: var(--amber-light); color: var(--amber); }
+  .alert-red { background: var(--red-light); color: var(--red); }
+
+  /* COUNTDOWN */
+  .countdown-card {
+    background: linear-gradient(135deg, #1a1a2e 0%, #2d1b33 100%);
+    border-radius: var(--radius); padding: 20px; margin-bottom: 12px; color: white;
+  }
+  .countdown-card .days { font-size: 52px; font-weight: 800; letter-spacing: -2px; line-height: 1; }
+  .countdown-card .days-label { font-size: 13px; opacity: 0.7; margin-top: 4px; }
+  .countdown-card .date { font-size: 14px; opacity: 0.9; margin-top: 12px; font-weight: 600; }
+  .countdown-hearts { font-size: 18px; margin-bottom: 8px; }
+
+  /* PROGRESS */
+  .progress-item { margin-bottom: 14px; }
+  .progress-item:last-child { margin-bottom: 0; }
+  .progress-header { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 13px; }
+  .progress-name { font-weight: 500; }
+  .progress-pct { color: var(--text-secondary); font-size: 12px; }
+  .progress-bar { height: 5px; background: #f0eded; border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 3px; transition: width 0.5s; }
+  .fill-green { background: var(--green); }
+  .fill-amber { background: var(--gold); }
+  .fill-red { background: var(--pink); }
+
+  /* LIST ITEMS */
+  .list-item {
+    display: flex; align-items: center; padding: 13px 0;
+    border-bottom: 1px solid var(--border); cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .list-item:last-child { border-bottom: none; }
+  .list-item:active { opacity: 0.6; }
+  .list-item-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; margin-right: 12px; flex-shrink: 0;
+  }
+  .list-item-content { flex: 1; min-width: 0; }
+  .list-item-title { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .list-item-sub { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
+  .list-item-right { text-align: right; flex-shrink: 0; margin-left: 8px; }
+  .list-item-value { font-weight: 700; font-size: 14px; }
+  .list-item-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; margin-top: 2px; }
+  .badge-green { background: var(--green-light); color: var(--green); }
+  .badge-amber { background: var(--amber-light); color: var(--amber); }
+  .badge-gray { background: #f0eded; color: var(--text-secondary); }
+  .badge-pink { background: var(--pink-light); color: var(--pink-dark); }
+
+  /* CHIP FILTERS */
+  .chip-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; margin-bottom: 12px; scrollbar-width: none; }
+  .chip-row::-webkit-scrollbar { display: none; }
+  .chip { flex-shrink: 0; font-size: 13px; font-weight: 500; padding: 6px 14px; border-radius: 20px; border: 1.5px solid var(--border); background: var(--card); color: var(--text-secondary); cursor: pointer; transition: all 0.15s; }
+  .chip.active { background: var(--pink); border-color: var(--pink); color: white; }
+
+  /* FAB */
+  .fab {
+    position: fixed; bottom: calc(var(--nav-h) + var(--safe-bottom) + 16px); right: 16px;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--pink); color: white; border: none; cursor: pointer;
+    font-size: 24px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 16px rgba(201,104,122,0.4); z-index: 15;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .fab:active { transform: scale(0.92); box-shadow: 0 2px 8px rgba(201,104,122,0.4); }
+  .fab-hidden { display: none; }
+
+  /* MODAL / SHEET */
+  .sheet-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 50;
+    align-items: flex-end; justify-content: center;
+  }
+  .sheet-overlay.open { display: flex; }
+  .sheet {
+    background: var(--card); border-radius: 20px 20px 0 0; width: 100%; max-width: 600px;
+    max-height: 92vh; overflow-y: auto; padding: 0 20px calc(var(--safe-bottom) + 20px);
+    -webkit-overflow-scrolling: touch;
+  }
+  .sheet-handle { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 12px auto 20px; }
+  .sheet-title { font-size: 18px; font-weight: 700; margin-bottom: 20px; }
+  .sheet-actions { display: flex; gap: 10px; margin-top: 20px; }
+  .btn-primary {
+    flex: 1; background: var(--pink); color: white; border: none; border-radius: var(--radius-sm);
+    padding: 14px; font-size: 15px; font-weight: 600; cursor: pointer; transition: opacity 0.15s;
+  }
+  .btn-primary:active { opacity: 0.8; }
+  .btn-secondary {
+    flex: 1; background: #f0eded; color: var(--text); border: none; border-radius: var(--radius-sm);
+    padding: 14px; font-size: 15px; font-weight: 600; cursor: pointer;
+  }
+  .btn-danger {
+    background: var(--red-light); color: var(--red); border: none; border-radius: var(--radius-sm);
+    padding: 14px 20px; font-size: 15px; font-weight: 600; cursor: pointer;
+  }
+
+  /* FORM */
+  .form-group { margin-bottom: 16px; }
+  .form-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; display: block; }
+  .form-input {
+    width: 100%; padding: 13px 14px; border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); font-size: 15px; background: var(--bg);
+    color: var(--text); appearance: none; -webkit-appearance: none;
+    transition: border-color 0.15s;
+  }
+  .form-input:focus { outline: none; border-color: var(--pink); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-input.select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237a7a7a' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; }
+
+  /* FILE UPLOAD */
+  .file-upload-area {
+    border: 2px dashed var(--border); border-radius: var(--radius-sm);
+    padding: 20px; text-align: center; cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .file-upload-area:active { border-color: var(--pink); background: var(--pink-light); }
+  .file-upload-area .upload-icon { font-size: 28px; margin-bottom: 6px; }
+  .file-upload-area p { font-size: 13px; color: var(--text-secondary); }
+  .file-upload-area strong { font-size: 14px; color: var(--pink); display: block; margin-bottom: 4px; }
+  .file-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .file-chip {
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+    background: var(--pink-light); border-radius: var(--radius-sm); font-size: 13px;
+  }
+  .file-chip-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--pink-dark); font-weight: 500; }
+  .file-chip-del { background: none; border: none; color: var(--pink); cursor: pointer; font-size: 16px; padding: 0 2px; }
+  .file-chip-view { background: none; border: none; color: var(--pink-dark); cursor: pointer; font-size: 12px; font-weight: 600; padding: 0 4px; text-decoration: underline; }
+
+  /* DETAIL VIEW */
+  .detail-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-label { font-size: 13px; color: var(--text-secondary); }
+  .detail-value { font-size: 14px; font-weight: 600; text-align: right; max-width: 60%; }
+
+  /* EMPTY STATE */
+  .empty-state { text-align: center; padding: 48px 20px; color: var(--text-secondary); }
+  .empty-state .icon { font-size: 40px; margin-bottom: 10px; }
+  .empty-state p { font-size: 14px; }
+
+  /* SECTION DIVIDER */
+  .section-label { font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.08em; margin: 20px 0 8px; }
+
+  /* SAVINGS MONTH */
+  .month-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .month-item:last-child { border-bottom: none; }
+  .month-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .month-dot.casal { background: var(--pink); }
+  .month-dot.pais { background: var(--gold); }
+  .month-dot.outro { background: var(--green); }
+  .month-name { flex: 1; font-size: 14px; font-weight: 500; }
+  .month-origin { font-size: 11px; color: var(--text-secondary); }
+  .month-value { font-weight: 700; font-size: 14px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: calc(var(--nav-h) + var(--safe-bottom) + 80px); left: 50%;
+    transform: translateX(-50%) translateY(20px); opacity: 0;
+    background: #2c2c2c; color: white; border-radius: 20px;
+    padding: 10px 20px; font-size: 13px; font-weight: 500; z-index: 100;
+    transition: all 0.3s; pointer-events: none; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* POUPANÇA SALDO INPUT */
+  .saldo-display { display: flex; align-items: center; gap: 10px; }
+  .saldo-value { font-size: 28px; font-weight: 800; color: var(--green); letter-spacing: -1px; flex: 1; }
+  .saldo-edit-btn { background: none; border: 1.5px solid var(--border); border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: 600; color: var(--text-secondary); cursor: pointer; }
+
+  /* GUEST SIMULATOR */
+  .simulator-result { background: var(--green-light); border-radius: var(--radius-sm); padding: 16px; text-align: center; margin-top: 12px; }
+  .simulator-result .sim-value { font-size: 28px; font-weight: 800; color: var(--green); }
+  .simulator-result .sim-label { font-size: 12px; color: var(--green); margin-top: 4px; }
+
+  input[type=range] { width: 100%; accent-color: var(--pink); }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111111;
+      --card: #1e1e1e;
+      --text: #f0f0f0;
+      --text-secondary: #888;
+      --border: rgba(255,255,255,0.08);
+      --shadow: 0 2px 12px rgba(0,0,0,0.3);
+      --pink-light: #2d1a1f;
+      --gold-light: #2a2212;
+      --green-light: #122420;
+      --red-light: #2a1515;
+      --amber-light: #251b0a;
+    }
+    .progress-bar { background: #2a2a2a; }
+    .form-input { background: #161616; }
+    .btn-secondary { background: #2a2a2a; color: var(--text); }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="main-scroll" id="main-scroll">
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page active">
+      <div class="page-header">
+        <div class="header-row">
+          <div><h1>Nosso Casamento 💍</h1><p id="dash-subtitle"></p></div>
+        </div>
+      </div>
+      <div id="countdown-card-wrap"></div>
+      <div id="dash-alert"></div>
+      <div class="metrics-grid" id="dash-metrics"></div>
+      <div class="card">
+        <div class="card-title">Pagamentos em aberto</div>
+        <div id="dash-pending"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Progresso de pagamentos</div>
+        <div id="dash-progress"></div>
+      </div>
+    </div>
+
+    <!-- FORNECEDORES -->
+    <div id="page-fornecedores" class="page">
+      <div class="page-header">
+        <div class="header-row">
+          <div><h1>Fornecedores</h1></div>
+        </div>
+        <div class="chip-row" id="forn-chips" style="margin-top:10px">
+          <button class="chip active" onclick="filterForn('todos',this)">Todos</button>
+          <button class="chip" onclick="filterForn('fechado',this)">Fechados</button>
+          <button class="chip" onclick="filterForn('orcado',this)">Orçados</button>
+          <button class="chip" onclick="filterForn('quitado',this)">Quitados</button>
+        </div>
+      </div>
+      <div id="forn-list"></div>
+    </div>
+
+    <!-- POUPANÇA -->
+    <div id="page-poupanca" class="page">
+      <div class="page-header">
+        <div class="header-row"><div><h1>Poupança</h1></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Saldo atual (caixinha)</div>
+        <div class="saldo-display">
+          <div class="saldo-value" id="saldo-display-val"></div>
+          <button class="saldo-edit-btn" onclick="openEditSaldo()">Editar</button>
+        </div>
+      </div>
+      <div class="metrics-grid" id="poupanca-metrics"></div>
+      <div id="poupanca-alert"></div>
+      <div class="card">
+        <div class="card-title">Depósitos registrados</div>
+        <div id="depositos-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Contribuição dos pais</div>
+        <div class="detail-row"><span class="detail-label">Reserva mensal (pais/mães)</span><span class="detail-value" style="color:var(--gold)">R$ 1.500,00</span></div>
+        <div class="detail-row"><span class="detail-label">Contribuição evento</span><span class="detail-value" style="color:var(--gold)">R$ 5.800,00</span></div>
+        <div class="detail-row"><span class="detail-label">Total</span><span class="detail-value" style="color:var(--green)">R$ 7.300,00</span></div>
+      </div>
+    </div>
+
+    <!-- CONVIDADOS -->
+    <div id="page-convidados" class="page">
+      <div class="page-header">
+        <div class="header-row"><div><h1>Convidados</h1></div></div>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">Convidados fechados</div>
+          <div class="metric-value" style="color:var(--pink)">160</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Média por extra</div>
+          <div class="metric-value" style="color:var(--gold)">R$375</div>
+          <div class="metric-sub">por convidado adicional</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Custo médio por convidado extra</div>
+        <div class="list-item" style="cursor:default">
+          <div class="list-item-content"><div class="list-item-title">Buffet</div><div class="list-item-sub">160 convidados base</div></div>
+          <div class="list-item-right"><div class="list-item-value">R$ 245,00</div><div style="font-size:11px;color:var(--text-secondary)">por extra</div></div>
+        </div>
+        <div class="list-item" style="cursor:default">
+          <div class="list-item-content"><div class="list-item-title">Decoração</div><div class="list-item-sub">160 convidados base</div></div>
+          <div class="list-item-right"><div class="list-item-value">R$ 76,25</div><div style="font-size:11px;color:var(--text-secondary)">por extra</div></div>
+        </div>
+        <div class="list-item" style="cursor:default">
+          <div class="list-item-content"><div class="list-item-title">Bar de Drinks</div><div class="list-item-sub">160 convidados base</div></div>
+          <div class="list-item-right"><div class="list-item-value">R$ 34,90</div><div style="font-size:11px;color:var(--text-secondary)">por extra</div></div>
+        </div>
+        <div class="list-item" style="cursor:default">
+          <div class="list-item-content"><div class="list-item-title">Doces Finos</div><div class="list-item-sub">160 convidados base</div></div>
+          <div class="list-item-right"><div class="list-item-value">R$ 19,69</div><div style="font-size:11px;color:var(--text-secondary)">por extra</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Simulador de convidados extras</div>
+        <label class="form-label">Quantos convidados extras?</label>
+        <input type="range" min="0" max="50" value="0" step="1" id="guest-slider" oninput="updateGuestSim(this.value)">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);margin-top:4px">
+          <span>0</span><span id="guest-slider-val" style="font-weight:700;color:var(--pink)">0 convidados</span><span>50</span>
+        </div>
+        <div class="simulator-result" id="sim-result" style="display:none">
+          <div class="sim-value" id="sim-value">R$ 0,00</div>
+          <div class="sim-label">contribuição estimada dos pais</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end main-scroll -->
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-dashboard" onclick="goTo('dashboard')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Painel
+    </button>
+    <button class="nav-btn" id="nav-fornecedores" onclick="goTo('fornecedores')">
+      <svg viewBox="0 0 24 24"><path d="M3 9h18M3 15h18M9 3v18M15 3v18" stroke-width="1.5"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+      Fornecedores
+    </button>
+    <button class="nav-btn" id="nav-poupanca" onclick="goTo('poupanca')">
+      <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+      Poupança
+    </button>
+    <button class="nav-btn" id="nav-convidados" onclick="goTo('convidados')">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Convidados
+    </button>
+  </nav>
+</div>
+
+<!-- FAB -->
+<button class="fab" id="fab-btn" onclick="openAddForn()" title="Adicionar fornecedor">+</button>
+
+<!-- SHEET: ADD/EDIT FORNECEDOR -->
+<div class="sheet-overlay" id="sheet-forn">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="sheet-forn-title">Novo fornecedor</div>
+    <div class="form-group">
+      <label class="form-label">Serviço / Produto</label>
+      <input class="form-input" id="f-servico" type="text" placeholder="Ex: Buffet, Foto/Vídeo...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Fornecedor / Empresa</label>
+      <input class="form-input" id="f-nome" type="text" placeholder="Nome do fornecedor">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Valor orçado (R$)</label>
+        <input class="form-input" id="f-orcado" type="number" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Valor fechado (R$)</label>
+        <input class="form-input" id="f-fechado" type="number" placeholder="0">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Entrada paga (R$)</label>
+        <input class="form-input" id="f-entrada" type="number" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select class="form-input select" id="f-status">
+          <option value="orcado">Apenas orçado</option>
+          <option value="fechado">Fechado</option>
+          <option value="quitado">Quitado ✓</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Forma de pagamento</label>
+      <input class="form-input" id="f-pagamento" type="text" placeholder="Ex: Entrada de 20%, restante 1 semana antes">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Observações</label>
+      <textarea class="form-input" id="f-obs" rows="2" placeholder="Notas, contatos, detalhes..."></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Contrato / Arquivos</label>
+      <div class="file-upload-area" onclick="document.getElementById('f-file-input').click()">
+        <div class="upload-icon">📎</div>
+        <strong>Toque para anexar</strong>
+        <p>PDF, imagem ou qualquer arquivo</p>
+      </div>
+      <input type="file" id="f-file-input" accept="*/*" multiple style="display:none" onchange="handleFileSelect(this)">
+      <div class="file-list" id="f-file-list"></div>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn-secondary" onclick="closeSheet('sheet-forn')">Cancelar</button>
+      <button class="btn-primary" onclick="saveForn()">Salvar</button>
+    </div>
+    <div style="margin-top:10px;text-align:center">
+      <button class="btn-danger" id="forn-del-btn" onclick="deleteForn()" style="display:none;width:100%">Excluir fornecedor</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHEET: DETALHE FORNECEDOR -->
+<div class="sheet-overlay" id="sheet-detail">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px">
+      <div>
+        <div class="sheet-title" style="margin-bottom:4px" id="detail-title"></div>
+        <span id="detail-badge"></span>
+      </div>
+      <button onclick="closeSheet('sheet-detail')" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-secondary);padding:4px">✕</button>
+    </div>
+    <div id="detail-progress-wrap" style="margin-bottom:16px"></div>
+    <div id="detail-rows"></div>
+    <div id="detail-files" style="margin-top:16px"></div>
+    <div class="sheet-actions">
+      <button class="btn-secondary" onclick="editFromDetail()">Editar</button>
+      <button class="btn-primary" onclick="closeSheet('sheet-detail')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHEET: DEPÓSITO -->
+<div class="sheet-overlay" id="sheet-deposito">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Registrar depósito</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Mês/Ano</label>
+        <input class="form-input" id="dep-mes" type="month">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Valor (R$)</label>
+        <input class="form-input" id="dep-valor" type="number" placeholder="0">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Origem</label>
+      <select class="form-input select" id="dep-origem">
+        <option value="casal">Casal 💑</option>
+        <option value="pais">Pais / Família 👪</option>
+        <option value="outro">Outro</option>
+      </select>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn-secondary" onclick="closeSheet('sheet-deposito')">Cancelar</button>
+      <button class="btn-primary" onclick="saveDeposito()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHEET: EDITAR SALDO -->
+<div class="sheet-overlay" id="sheet-saldo">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Atualizar saldo da caixinha</div>
+    <div class="form-group">
+      <label class="form-label">Saldo atual (R$)</label>
+      <input class="form-input" id="saldo-input" type="number" step="0.01">
+    </div>
+    <div class="sheet-actions">
+      <button class="btn-secondary" onclick="closeSheet('sheet-saldo')">Cancelar</button>
+      <button class="btn-primary" onclick="saveSaldo()">Atualizar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'wedding_pwa_v1';
+let editingFornId = null;
+let pendingFiles = [];
+let currentFornForDetail = null;
+let currentFilter = 'todos';
+let currentPage = 'dashboard';
+
+const DEFAULT = {
+  fornecedores: [
+    {id:1,servico:'Buffet',nome:'Stylo Eventos',orcado:48400,fechado:48400,entrada:9680,status:'fechado',pagamento:'Entrada de 20% — Restante 1 semana antes do evento',obs:'',files:[]},
+    {id:2,servico:'Assessoria',nome:'Charlene Reis',orcado:5800,fechado:5400,entrada:500,status:'fechado',pagamento:'Entrada de R$500 — Restante 1 semana antes do evento',obs:'',files:[]},
+    {id:3,servico:'Grupo Musical — Cerimônia',nome:'Ária Music',orcado:2750,fechado:2750,entrada:540,status:'fechado',pagamento:'Entrada de 20% — Restante 1 semana antes do evento',obs:'',files:[]},
+    {id:4,servico:'Foto/Vídeo',nome:'Stutz Fotografia',orcado:7298,fechado:5000,entrada:1500,status:'fechado',pagamento:'Entrada de 30% — Restante 1 semana antes do evento',obs:'',files:[]},
+    {id:5,servico:'Decoração',nome:'Flórida Decorações',orcado:17000,fechado:12200,entrada:3660,status:'fechado',pagamento:'Entrada de 30% — Restante 1 semana antes do evento',obs:'',files:[]},
+    {id:6,servico:'DJ, Iluminação e Som',nome:'Calegare Produções',orcado:11300,fechado:11300,entrada:3390,status:'fechado',pagamento:'Entrada de 30% — Restante 1 semana antes do evento',obs:'',files:[]},
+    {id:7,servico:'Dia da Noiva',nome:'Reflow Beauty',orcado:2800,fechado:2800,entrada:560,status:'fechado',pagamento:'Entrada de 20% — Restante 1 semana antes do evento',obs:'',files:[]},
+    {id:8,servico:'Bar de Drinks',nome:'Buccaneers',orcado:5584,fechado:5584,entrada:1116.8,status:'fechado',pagamento:'Entrada de 20% — Restante 1 semana antes do evento',obs:'',files:[]},
+    {id:9,servico:'Vestido da Noiva',nome:'Wagner Risello',orcado:5601.5,fechado:5601.5,entrada:5601.5,status:'quitado',pagamento:'À vista',obs:'',files:[]},
+    {id:10,servico:'Caixa Padrinhos e Pais',nome:'Requinte — Selma',orcado:1650,fechado:1650,entrada:1650,status:'quitado',pagamento:'À vista',obs:'',files:[]},
+    {id:11,servico:'Papelaria',nome:'Chá de Papel',orcado:1937,fechado:1937,entrada:1937,status:'quitado',pagamento:'À vista',obs:'',files:[]},
+    {id:12,servico:'Lembrancinha',nome:'Ideal Chinelos',orcado:650,fechado:0,entrada:0,status:'orcado',pagamento:'-',obs:'',files:[]},
+    {id:13,servico:'Espelho Mágico e Plataforma 360',nome:'Box Cabine',orcado:2800,fechado:0,entrada:0,status:'orcado',pagamento:'-',obs:'',files:[]},
+    {id:14,servico:'Doces Finos',nome:'Cacau Show e Finos',orcado:3150,fechado:0,entrada:0,status:'orcado',pagamento:'-',obs:'',files:[]},
+    {id:15,servico:'Conjunto Roupa Noivo',nome:'Média',orcado:2100,fechado:0,entrada:0,status:'orcado',pagamento:'-',obs:'',files:[]},
+    {id:16,servico:'Aliança',nome:'Média',orcado:4000,fechado:0,entrada:0,status:'orcado',pagamento:'-',obs:'',files:[]},
+    {id:17,servico:'Plotagem Pista',nome:'Média',orcado:2990,fechado:0,entrada:0,status:'orcado',pagamento:'-',obs:'',files:[]},
+  ],
+  depositos: [
+    {id:1,mes:'2026-04',valor:3500,origem:'casal'},
+    {id:2,mes:'2026-05',valor:3500,origem:'casal'},
+    {id:3,mes:'2026-06',valor:3500,origem:'casal'},
+    {id:4,mes:'2026-07',valor:3500,origem:'casal'},
+    {id:5,mes:'2026-08',valor:2500,origem:'casal'},
+    {id:6,mes:'2026-04',valor:1500,origem:'pais'},
+    {id:7,mes:'2026-09',valor:5800,origem:'pais'},
+  ],
+  saldoAtual: 52252.9,
+};
+
+function loadData() {
+  try { const r = localStorage.getItem(STORAGE_KEY); if(r) return JSON.parse(r); } catch(e) {}
+  return JSON.parse(JSON.stringify(DEFAULT));
+}
+function saveData(d) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch(e) {} }
+
+function fmt(v) {
+  return 'R$ ' + (v||0).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function fmtShort(v) {
+  if(v >= 1000) return 'R$' + (v/1000).toFixed(1).replace('.0','') + 'k';
+  return 'R$' + Math.round(v||0);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function openSheet(id) { document.getElementById(id).classList.add('open'); }
+function closeSheet(id) {
+  document.getElementById(id).classList.remove('open');
+  if(id === 'sheet-forn') { pendingFiles = []; editingFornId = null; }
+}
+
+// Close sheets on overlay click
+document.querySelectorAll('.sheet-overlay').forEach(o => {
+  o.addEventListener('click', e => { if(e.target === o) o.classList.remove('open'); });
+});
+
+function goTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.getElementById('nav-' + page).classList.add('active');
+  document.getElementById('main-scroll').scrollTop = 0;
+  currentPage = page;
+  document.getElementById('fab-btn').className = 'fab' + (page === 'fornecedores' ? '' : ' fab-hidden');
+  if(page === 'dashboard') renderDashboard();
+  if(page === 'poupanca') renderPoupanca();
+}
+
+// ========== DASHBOARD ==========
+function renderDashboard() {
+  const data = loadData();
+  const days = Math.ceil((new Date('2026-09-05') - new Date()) / 86400000);
+  document.getElementById('dash-subtitle').textContent = days > 0 ? `${days} dias para o grande dia` : '🎉 O dia chegou!';
+
+  document.getElementById('countdown-card-wrap').innerHTML = `
+    <div class="countdown-card">
+      <div class="countdown-hearts">💍</div>
+      <div class="days">${days > 0 ? days : 0}</div>
+      <div class="days-label">dias para o casamento</div>
+      <div class="date">05 de setembro de 2026</div>
+    </div>`;
+
+  const fechados = data.fornecedores.filter(f => f.status==='fechado'||f.status==='quitado');
+  const orcados = data.fornecedores.filter(f => f.status==='orcado');
+  const totalFechado = fechados.reduce((s,f)=>s+f.fechado,0);
+  const totalEntrada = fechados.reduce((s,f)=>s+f.entrada,0);
+  const totalRestante = totalFechado - totalEntrada;
+  const totalOrcado = orcados.reduce((s,f)=>s+f.orcado,0);
+  const saldo = data.saldoAtual||0;
+  const sobra = saldo - totalRestante;
+
+  document.getElementById('dash-metrics').innerHTML = `
+    <div class="metric-card pink"><div class="metric-label">Total fechado</div><div class="metric-value">${fmtShort(totalFechado)}</div><div class="metric-sub">${fechados.length} fornecedores</div></div>
+    <div class="metric-card amber"><div class="metric-label">A pagar ainda</div><div class="metric-value">${fmtShort(totalRestante)}</div><div class="metric-sub">dos fechados</div></div>
+    <div class="metric-card green"><div class="metric-label">Na caixinha</div><div class="metric-value">${fmtShort(saldo)}</div><div class="metric-sub">saldo atual</div></div>
+    <div class="metric-card ${sobra>=0?'green':'red'}"><div class="metric-label">${sobra>=0?'Sobra':'Falta'}</div><div class="metric-value">${fmtShort(Math.abs(sobra))}</div><div class="metric-sub">após pagar fechados</div></div>`;
+
+  const alertClass = sobra > 5000 ? 'alert-green' : sobra >= 0 ? 'alert-amber' : 'alert-red';
+  const alertMsg = sobra > 5000
+    ? `✅ Saldo confortável — sobram ${fmt(sobra)} após quitar os fechados.`
+    : sobra >= 0
+    ? `⚠️ Saldo apertado — ${fmt(sobra)} de margem. Atenção!`
+    : `🚨 Faltam ${fmt(Math.abs(sobra))} para cobrir todos os pagamentos fechados.`;
+  document.getElementById('dash-alert').innerHTML = `<div class="alert ${alertClass}">${alertMsg}</div>`;
+
+  const pendentes = fechados.filter(f => (f.fechado - f.entrada) > 0);
+  if(pendentes.length) {
+    document.getElementById('dash-pending').innerHTML = pendentes.map(f => `
+      <div class="list-item" onclick="openDetail(${f.id})">
+        <div class="list-item-icon" style="background:var(--amber-light)">💰</div>
+        <div class="list-item-content">
+          <div class="list-item-title">${f.servico}</div>
+          <div class="list-item-sub">${f.nome}</div>
+        </div>
+        <div class="list-item-right">
+          <div class="list-item-value" style="color:var(--amber)">${fmt(f.fechado-f.entrada)}</div>
+          <div class="list-item-badge badge-amber">pendente</div>
+        </div>
+      </div>`).join('');
+  } else {
+    document.getElementById('dash-pending').innerHTML = '<div class="empty-state"><div class="icon">🎉</div><p>Todos os fechados estão quitados!</p></div>';
+  }
+
+  document.getElementById('dash-progress').innerHTML = fechados.map(f => {
+    const pct = f.fechado > 0 ? Math.min(100, Math.round((f.entrada/f.fechado)*100)) : 100;
+    const cls = pct >= 100 ? 'fill-green' : pct >= 50 ? 'fill-amber' : 'fill-red';
+    return `<div class="progress-item">
+      <div class="progress-header">
+        <span class="progress-name">${f.servico}</span>
+        <span class="progress-pct">${pct}%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill ${cls}" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+}
+
+// ========== FORNECEDORES ==========
+function filterForn(filter, el) {
+  currentFilter = filter;
+  document.querySelectorAll('#forn-chips .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderFornecedores();
+}
+
+function renderFornecedores() {
+  const data = loadData();
+  let list = data.fornecedores;
+  if(currentFilter !== 'todos') list = list.filter(f => f.status === currentFilter);
+
+  const icons = {buffet:'🍽️',assessoria:'📋',foto:'📸',video:'📸',músic:'🎵',music:'🎵',decora:'💐',dj:'🎧',ilumi:'🎧',noiva:'👗',vestido:'👗',drinks:'🍹',bar:'🍹',aliança:'💍',doce:'🍫',lemb:'🎁',papel:'📄',espelh:'🪞',roupa:'👔',plotag:'🎨'};
+  function getIcon(s) {
+    const sl = s.toLowerCase();
+    for(const [k,v] of Object.entries(icons)) { if(sl.includes(k)) return v; }
+    return '🏷️';
+  }
+  function bgForStatus(s) {
+    if(s==='quitado') return 'var(--green-light)';
+    if(s==='fechado') return 'var(--amber-light)';
+    return '#f5f5f5';
+  }
+
+  if(!list.length) {
+    document.getElementById('forn-list').innerHTML = '<div class="empty-state"><div class="icon">🏷️</div><p>Nenhum fornecedor nesta categoria.</p></div>';
+    return;
+  }
+
+  document.getElementById('forn-list').innerHTML = list.map(f => {
+    const restante = f.fechado - f.entrada;
+    const badge = f.status === 'quitado'
+      ? '<span class="list-item-badge badge-green">Quitado ✓</span>'
+      : f.status === 'fechado'
+      ? '<span class="list-item-badge badge-amber">Fechado</span>'
+      : '<span class="list-item-badge badge-gray">Orçado</span>';
+    const valor = f.fechado > 0 ? fmt(f.fechado) : fmt(f.orcado);
+    const sub = f.status !== 'orcado' && restante > 0 ? `Restante: ${fmt(restante)}` : f.status === 'quitado' ? 'Pago ✓' : 'Valor orçado';
+    return `<div class="list-item" onclick="openDetail(${f.id})">
+      <div class="list-item-icon" style="background:${bgForStatus(f.status)}">${getIcon(f.servico)}</div>
+      <div class="list-item-content">
+        <div class="list-item-title">${f.servico}</div>
+        <div class="list-item-sub">${f.nome}</div>
+      </div>
+      <div class="list-item-right">
+        <div class="list-item-value">${valor}</div>
+        ${badge}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openAddForn() {
+  editingFornId = null;
+  pendingFiles = [];
+  document.getElementById('sheet-forn-title').textContent = 'Novo fornecedor';
+  ['f-servico','f-nome','f-orcado','f-fechado','f-entrada','f-pagamento','f-obs'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-status').value = 'orcado';
+  document.getElementById('f-file-list').innerHTML = '';
+  document.getElementById('forn-del-btn').style.display = 'none';
+  openSheet('sheet-forn');
+}
+
+function openEditForn(id) {
+  const data = loadData();
+  const f = data.fornecedores.find(x => x.id === id);
+  if(!f) return;
+  editingFornId = id;
+  pendingFiles = (f.files||[]).map(x => ({...x, existing: true}));
+  document.getElementById('sheet-forn-title').textContent = 'Editar fornecedor';
+  document.getElementById('f-servico').value = f.servico;
+  document.getElementById('f-nome').value = f.nome;
+  document.getElementById('f-orcado').value = f.orcado||'';
+  document.getElementById('f-fechado').value = f.fechado||'';
+  document.getElementById('f-entrada').value = f.entrada||'';
+  document.getElementById('f-status').value = f.status;
+  document.getElementById('f-pagamento').value = f.pagamento||'';
+  document.getElementById('f-obs').value = f.obs||'';
+  document.getElementById('forn-del-btn').style.display = 'block';
+  renderFileList();
+  closeSheet('sheet-detail');
+  openSheet('sheet-forn');
+}
+
+function handleFileSelect(input) {
+  const files = Array.from(input.files);
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      pendingFiles.push({ name: file.name, type: file.type, size: file.size, data: e.target.result });
+      renderFileList();
+    };
+    reader.readAsDataURL(file);
+  });
+  input.value = '';
+}
+
+function renderFileList() {
+  document.getElementById('f-file-list').innerHTML = pendingFiles.map((f,i) => `
+    <div class="file-chip">
+      <span style="font-size:16px">${f.type && f.type.includes('pdf') ? '📄' : f.type && f.type.startsWith('image') ? '🖼️' : '📎'}</span>
+      <span class="file-chip-name">${f.name}</span>
+      <button class="file-chip-del" onclick="removeFile(${i})">✕</button>
+    </div>`).join('');
+}
+
+function removeFile(i) { pendingFiles.splice(i,1); renderFileList(); }
+
+function saveForn() {
+  const servico = document.getElementById('f-servico').value.trim();
+  const nome = document.getElementById('f-nome').value.trim();
+  if(!servico || !nome) { showToast('Preencha serviço e fornecedor'); return; }
+  const data = loadData();
+  const f = {
+    servico, nome,
+    orcado: parseFloat(document.getElementById('f-orcado').value)||0,
+    fechado: parseFloat(document.getElementById('f-fechado').value)||0,
+    entrada: parseFloat(document.getElementById('f-entrada').value)||0,
+    status: document.getElementById('f-status').value,
+    pagamento: document.getElementById('f-pagamento').value,
+    obs: document.getElementById('f-obs').value,
+    files: pendingFiles.map(({name,type,size,data:d}) => ({name,type,size,data:d})),
+  };
+  if(editingFornId) {
+    const idx = data.fornecedores.findIndex(x => x.id === editingFornId);
+    if(idx >= 0) data.fornecedores[idx] = {...data.fornecedores[idx], ...f};
+  } else {
+    f.id = Math.max(0, ...data.fornecedores.map(x=>x.id)) + 1;
+    data.fornecedores.push(f);
+  }
+  saveData(data);
+  closeSheet('sheet-forn');
+  renderFornecedores();
+  renderDashboard();
+  showToast(editingFornId ? 'Fornecedor atualizado ✓' : 'Fornecedor adicionado ✓');
+}
+
+function deleteForn() {
+  if(!confirm('Excluir este fornecedor?')) return;
+  const data = loadData();
+  data.fornecedores = data.fornecedores.filter(f => f.id !== editingFornId);
+  saveData(data);
+  closeSheet('sheet-forn');
+  renderFornecedores();
+  renderDashboard();
+  showToast('Fornecedor excluído');
+}
+
+// ========== DETAIL ==========
+function openDetail(id) {
+  const data = loadData();
+  const f = data.fornecedores.find(x => x.id === id);
+  if(!f) return;
+  currentFornForDetail = id;
+  document.getElementById('detail-title').textContent = f.servico;
+  const badgeMap = { quitado: 'badge-green', fechado: 'badge-amber', orcado: 'badge-gray' };
+  const labelMap = { quitado: 'Quitado ✓', fechado: 'Fechado', orcado: 'Apenas orçado' };
+  document.getElementById('detail-badge').innerHTML = `<span class="list-item-badge ${badgeMap[f.status]}">${labelMap[f.status]}</span>`;
+
+  if(f.fechado > 0) {
+    const pct = Math.min(100, Math.round((f.entrada/f.fechado)*100));
+    const cls = pct >= 100 ? 'fill-green' : pct >= 50 ? 'fill-amber' : 'fill-red';
+    document.getElementById('detail-progress-wrap').innerHTML = `
+      <div class="progress-header" style="margin-bottom:6px"><span style="font-size:13px;color:var(--text-secondary)">Pago</span><span style="font-size:13px;font-weight:700">${pct}%</span></div>
+      <div class="progress-bar"><div class="progress-fill ${cls}" style="width:${pct}%"></div></div>`;
+  } else {
+    document.getElementById('detail-progress-wrap').innerHTML = '';
+  }
+
+  const restante = f.fechado - f.entrada;
+  document.getElementById('detail-rows').innerHTML = `
+    <div class="detail-row"><span class="detail-label">Fornecedor</span><span class="detail-value">${f.nome}</span></div>
+    ${f.orcado ? `<div class="detail-row"><span class="detail-label">Valor orçado</span><span class="detail-value">${fmt(f.orcado)}</span></div>` : ''}
+    ${f.fechado ? `<div class="detail-row"><span class="detail-label">Valor fechado</span><span class="detail-value">${fmt(f.fechado)}</span></div>` : ''}
+    ${f.entrada ? `<div class="detail-row"><span class="detail-label">Entrada paga</span><span class="detail-value" style="color:var(--green)">${fmt(f.entrada)}</span></div>` : ''}
+    ${f.fechado && restante > 0 ? `<div class="detail-row"><span class="detail-label">Restante a pagar</span><span class="detail-value" style="color:var(--amber)">${fmt(restante)}</span></div>` : ''}
+    ${f.pagamento && f.pagamento !== '-' ? `<div class="detail-row"><span class="detail-label">Pagamento</span><span class="detail-value" style="font-size:13px;font-weight:400">${f.pagamento}</span></div>` : ''}
+    ${f.obs ? `<div class="detail-row"><span class="detail-label">Obs.</span><span class="detail-value" style="font-size:13px;font-weight:400">${f.obs}</span></div>` : ''}`;
+
+  const filesHtml = (f.files||[]).length > 0
+    ? `<div class="card-title" style="margin-bottom:8px">Arquivos (${f.files.length})</div>` +
+      f.files.map((file,i) => `
+        <div class="file-chip" style="margin-bottom:6px">
+          <span style="font-size:16px">${file.type&&file.type.includes('pdf')?'📄':file.type&&file.type.startsWith('image')?'🖼️':'📎'}</span>
+          <span class="file-chip-name">${file.name}</span>
+          ${file.data ? `<button class="file-chip-view" onclick="viewFile(${id},${i})">Abrir</button>` : ''}
+        </div>`).join('')
+    : '';
+  document.getElementById('detail-files').innerHTML = filesHtml;
+  openSheet('sheet-detail');
+}
+
+function viewFile(fornId, fileIdx) {
+  const data = loadData();
+  const f = data.fornecedores.find(x => x.id === fornId);
+  if(!f || !f.files[fileIdx] || !f.files[fileIdx].data) return;
+  const file = f.files[fileIdx];
+  const w = window.open();
+  if(file.type && file.type.startsWith('image')) {
+    w.document.write(`<img src="${file.data}" style="max-width:100%">`);
+  } else if(file.type && file.type.includes('pdf')) {
+    w.document.write(`<iframe src="${file.data}" style="width:100%;height:100vh;border:none"></iframe>`);
+  } else {
+    const a = w.document.createElement('a');
+    a.href = file.data; a.download = file.name; a.click();
+  }
+}
+
+function editFromDetail() { openEditForn(currentFornForDetail); }
+
+// ========== POUPANÇA ==========
+function renderPoupanca() {
+  const data = loadData();
+  const saldo = data.saldoAtual || 0;
+  document.getElementById('saldo-display-val').textContent = fmt(saldo);
+
+  const fechados = data.fornecedores.filter(f => f.status==='fechado'||f.status==='quitado');
+  const totalRestante = fechados.reduce((s,f) => s+(f.fechado-f.entrada), 0);
+  const sobra = saldo - totalRestante;
+  const totalDep = data.depositos.reduce((s,d) => s+d.valor, 0);
+
+  document.getElementById('poupanca-metrics').innerHTML = `
+    <div class="metric-card amber"><div class="metric-label">A pagar (fechados)</div><div class="metric-value">${fmtShort(totalRestante)}</div></div>
+    <div class="metric-card ${sobra>=0?'green':'red'}"><div class="metric-label">${sobra>=0?'Sobra':'Falta'}</div><div class="metric-value">${fmtShort(Math.abs(sobra))}</div></div>`;
+
+  const alertClass = sobra > 5000 ? 'alert-green' : sobra >= 0 ? 'alert-amber' : 'alert-red';
+  document.getElementById('poupanca-alert').innerHTML = `<div class="alert ${alertClass}">${sobra>=0?`✅ Saldo cobre os pagamentos. Sobram ${fmt(sobra)}.`:`🚨 Faltam ${fmt(Math.abs(sobra))} para cobrir os fechados.`}</div>`;
+
+  const sorted = [...data.depositos].sort((a,b) => b.mes.localeCompare(a.mes));
+  const originLabels = { casal: 'Casal 💑', pais: 'Pais / Família 👪', outro: 'Outro' };
+  const monthNames = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  document.getElementById('depositos-list').innerHTML = sorted.length
+    ? sorted.map(d => {
+        const [y,m] = d.mes.split('-');
+        return `<div class="month-item">
+          <div class="month-dot ${d.origem}"></div>
+          <div style="flex:1">
+            <div class="month-name">${monthNames[parseInt(m)-1]} ${y}</div>
+            <div class="month-origin">${originLabels[d.origem]||d.origem}</div>
+          </div>
+          <div class="month-value" style="color:var(--green)">${fmt(d.valor)}</div>
+          <button onclick="deleteDeposito(${d.id})" style="background:none;border:none;color:var(--text-secondary);font-size:18px;cursor:pointer;padding:0 4px">✕</button>
+        </div>`;
+      }).join('')
+    : '<div class="empty-state"><div class="icon">💰</div><p>Nenhum depósito registrado ainda.</p></div>';
+}
+
+function deleteDeposito(id) {
+  if(!confirm('Remover este depósito?')) return;
+  const data = loadData();
+  data.depositos = data.depositos.filter(d => d.id !== id);
+  saveData(data);
+  renderPoupanca();
+  showToast('Depósito removido');
+}
+
+function saveDeposito() {
+  const mes = document.getElementById('dep-mes').value;
+  const valor = parseFloat(document.getElementById('dep-valor').value)||0;
+  if(!mes || !valor) { showToast('Preencha mês e valor'); return; }
+  const data = loadData();
+  data.depositos.push({ id: Date.now(), mes, valor, origem: document.getElementById('dep-origem').value });
+  saveData(data);
+  closeSheet('sheet-deposito');
+  renderPoupanca();
+  showToast('Depósito registrado ✓');
+}
+
+function openEditSaldo() {
+  const data = loadData();
+  document.getElementById('saldo-input').value = data.saldoAtual||0;
+  openSheet('sheet-saldo');
+}
+
+function saveSaldo() {
+  const val = parseFloat(document.getElementById('saldo-input').value)||0;
+  const data = loadData();
+  data.saldoAtual = val;
+  saveData(data);
+  closeSheet('sheet-saldo');
+  renderPoupanca();
+  renderDashboard();
+  showToast('Saldo atualizado ✓');
+}
+
+// ========== CONVIDADOS ==========
+function updateGuestSim(v) {
+  document.getElementById('guest-slider-val').textContent = v + (v=='1'?' convidado':' convidados');
+  const val = parseInt(v) * 375.8375;
+  const result = document.getElementById('sim-result');
+  if(v > 0) {
+    result.style.display = 'block';
+    document.getElementById('sim-value').textContent = fmt(val);
+  } else {
+    result.style.display = 'none';
+  }
+}
+
+// ========== POUPANÇA FAB ==========
+document.getElementById('page-poupanca').insertAdjacentHTML('beforeend', '');
+// Add deposit button in poupanca header handled via a small tweak
+function addDepositoBtn() {
+  const btn = document.createElement('button');
+  btn.className = 'btn-primary';
+  btn.style.cssText = 'margin-top:12px;width:100%;padding:14px;border-radius:12px;font-size:15px;font-weight:600;border:none;cursor:pointer;background:var(--pink);color:white';
+  btn.textContent = '+ Registrar depósito';
+  btn.onclick = () => openSheet('sheet-deposito');
+  document.getElementById('depositos-list').insertAdjacentElement('afterend', btn);
+}
+
+// REGISTER SERVICE WORKER
+if('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));
+}
+
+// INIT
+renderDashboard();
+renderFornecedores();
+renderPoupanca();
+
+// Add deposit button
+setTimeout(() => {
+  const depList = document.getElementById('depositos-list');
+  if(depList && depList.parentElement) {
+    const btn = document.createElement('button');
+    btn.className = 'btn-primary';
+    btn.style.cssText = 'margin-top:12px;width:100%;padding:14px;border-radius:12px;font-size:15px;font-weight:600;border:none;cursor:pointer;background:var(--pink);color:white';
+    btn.textContent = '+ Registrar depósito';
+    btn.onclick = () => openSheet('sheet-deposito');
+    depList.parentElement.appendChild(btn);
+  }
+}, 100);
+</script>
+</body>
+</html>
